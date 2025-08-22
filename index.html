@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Playground 13</title>
+    <!-- Use Tailwind CSS for a modern, responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Import Pyodide for running Python in the browser -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+    <style>
+        /* Custom CSS for a clean, centered layout */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            padding: 2rem;
+        }
+        .code-editor {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #000000; /* Black */
+            color: #e2e8f0; /* text-gray-200 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+        .output-box {
+            background-color: #1a202c; /* bg-gray-900 */
+            color: #a0aec0; /* text-gray-400 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            white-space: pre-wrap;
+            min-height: 50px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="container bg-white shadow-xl rounded-2xl my-8">
+
+        <!-- Header and Introduction -->
+        <header class="text-center p-6 border-b border-gray-200">
+            <h1 class="text-4xl font-bold text-gray-800">Python Playground 13</h1>
+            <h2 class="text-2xl font-semibold text-gray-600 mt-2">Final Project Submission</h2>
+            <p class="text-gray-500 mt-4">
+                Congratulations on completing your final project! This is where you will submit your finished game and your project report.
+            </p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="p-6">
+
+            <!-- Part 1: Final Code Submission -->
+            <div class="bg-gray-50 p-6 rounded-lg mb-6 border border-gray-200">
+                <h4 class="text-xl font-semibold text-gray-800 mb-2">Part 1: Final Code Submission</h4>
+                <p class="text-gray-700 mb-4">Paste your complete, commented, and working game code into the editor below. This is your final submission, so make sure it's the version you want to be graded and reviewed!</p>
+                <div class="code-editor">
+                    <textarea id="code1" class="w-full h-96 bg-transparent text-gray-200 border-none outline-none resize-none"># Paste your final game code here.
+# Make sure it is well-commented so your classmates can understand it!
+
+import random
+
+def my_awesome_game():
+    # Your final code goes here.
+    print("My game is ready for submission!")
+
+# Start the game
+my_awesome_game()
+</textarea>
+                </div>
+                <div class="flex justify-end mt-4">
+                    <button id="runCode1" class="px-6 py-2 bg-green-600 text-white font-bold rounded-lg shadow-md hover:bg-green-700 transition-colors">Run Final Project</button>
+                </div>
+                <div class="mt-4">
+                    <p class="font-semibold text-gray-800">Final Game Output:</p>
+                    <pre id="output1" class="output-box"></pre>
+                </div>
+            </div>
+
+            <!-- Part 2: Final Project Report -->
+            <div class="bg-gray-50 p-6 rounded-lg mb-6 border border-gray-200">
+                <h4 class="text-xl font-semibold text-gray-800 mb-2">Part 2: Final Project Report</h4>
+                <p class="text-gray-700 mb-4">Refer to your "Printable 23: Final Project Report" worksheet. Copy your completed report into the text box below.</p>
+                <div class="bg-white p-4 rounded-lg border border-gray-300">
+                    <textarea id="answer2" class="w-full mt-2 p-2 border border-gray-300 rounded-lg h-64" placeholder="Paste your final project report here...&#10;&#10;1. GAME SUMMARY:&#10;   (A brief description of your game and its rules.)&#10;&#10;2. PROBABILITY ANALYSIS:&#10;   (An explanation of the probability and expected value behind your game.)&#10;&#10;3. CODE REFLECTION:&#10;   (A short reflection on the coding process. What was challenging? What are you proud of?)"></textarea>
+                </div>
+            </div>
+
+            <!-- Part 3: Congratulations! -->
+            <div class="bg-gray-50 p-6 rounded-lg mb-6 border border-gray-200 text-center">
+                <h4 class="text-xl font-semibold text-gray-800 mb-2">Congratulations!</h4>
+                <p class="text-gray-700">You have completed the final project and the Probability and Python Programming course. Excellent work! The next and final step is the "Code Review," where you will get to see the amazing games your classmates have built.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let pyodide;
+        let isPyodideReady = false;
+
+        // --- Pyodide Setup ---
+        const runCode1Button = document.getElementById('runCode1');
+        const code1Textarea = document.getElementById('code1');
+        const output1Pre = document.getElementById('output1');
+        
+        async function loadPyodideAndSetButtons() {
+            output1Pre.textContent = 'Loading Python interpreter...';
+            runCode1Button.disabled = true;
+
+            try {
+                pyodide = await loadPyodide();
+                isPyodideReady = true;
+                output1Pre.textContent = 'Python interpreter loaded. Ready to run your final project!';
+            } catch (error) {
+                console.error("Pyodide loading failed:", error);
+                output1Pre.textContent = 'Failed to load Python. Please refresh the page.';
+            } finally {
+                runCode1Button.disabled = false;
+            }
+        }
+
+        runCode1Button.addEventListener('click', () => runPythonCode(code1Textarea.value, output1Pre));
+
+        async function runPythonCode(code, outputElement) {
+            outputElement.textContent = 'Running...';
+            if (!isPyodideReady) {
+                outputElement.textContent = 'Pyodide is not loaded yet.';
+                return;
+            }
+            try {
+                await pyodide.runPythonAsync(`
+import sys, io
+sys.stdout = io.StringIO()
+                `);
+                await pyodide.runPythonAsync(code);
+                let output = await pyodide.runPythonAsync("sys.stdout.getvalue()");
+                outputElement.textContent = output;
+            } catch (error) {
+                let errorMessage = await pyodide.runPythonAsync("sys.stdout.getvalue()");
+                outputElement.textContent = `Error:\n${error}\n\nPython Output:\n${errorMessage}`;
+            } finally {
+                await pyodide.runPythonAsync("sys.stdout = sys.__stdout__");
+            }
+        }
+
+        window.onload = loadPyodideAndSetButtons;
+    </script>
+</body>
+</html>
